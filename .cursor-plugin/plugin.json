@@ -8,7 +8,7 @@
     "email": "hello@splatchat.com"
   },
   "homepage": "https://splatchat.com/docs/mcp",
-  "repository": "https://github.com/splatchat/splatchat-cursor",
+  "repository": "https://github.com/splatchatdotcom/splatchat-cursor",
   "license": "MIT",
   "keywords": ["mcp", "ai-characters", "video-chat", "meetings", "agents", "splatchat"],
   "logo": "assets/logo.png",
