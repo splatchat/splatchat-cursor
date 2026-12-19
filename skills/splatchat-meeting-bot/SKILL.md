@@ -1,74 +1,53 @@
 ---
 name: splatchat-meeting-bot
-description: Send a SplatChat character into Google Meet, Zoom, Microsoft Teams, or another supported room. Use when launching a meeting bot, checking avatar_ready, collecting recording and notes, or applying AI disclosure rules.
+description: Send a Splatchat character into a video meeting (Microsoft Teams, Jitsi and others) as a talking participant. Use when launching a meeting bot, checking avatar_ready, or collecting the recording, notes and deliverables.
 ---
 
-# SplatChat meeting bot
+# Splatchat meeting bot
 
-A SplatChat character joins the meeting as a talking participant with a face on camera. It is not a silent recorder overlay. Use this when the user wants notes, a specialist in the room, or their clone on a call they cannot attend.
+A Splatchat character joins the meeting as a participant with a face on camera and a voice. Use it when the user wants notes taken, an expert in the room, or their own character on a call they can't attend.
 
-Needs scopes: `characters` plus `bots`. KB and memory are optional extras.
+Needs scopes `characters` and `bots`. A default sign-in doesn't include `bots`: ask for it at sign-in, or use an API key from [Workspace](https://splatchat.com/workspace?tab=keys) with both scopes (see `splatchat-connect`).
 
-## Preconditions
+## Before joining
 
-1. The character must be `avatar_ready`. Call `get_character` and read `avatar_ready` / `training_status`.
-2. If training has not finished, call `start_avatar_training` and poll `get_avatar_status`. Phone-only characters (`phone_eligible` without `avatar_ready`) cannot join video rooms.
-3. Confirm the meeting URL, role, and whether to record or extract memory.
-4. Confirm before `join_meeting`. Joining spends credits and puts a visible AI in someone else's room.
+1. The character must be `avatar_ready`. Call `get_character` and read `avatar_ready` and `training_status`.
+2. If it isn't trained yet, call `start_avatar_training` and check `get_avatar_status` until it's ready.
+3. Confirm the meeting link, the role, and whether to record.
+4. Ask the user before `join_meeting`. A join spends credits and puts an AI in a room with other people.
 
 ## Join
 
-Call `join_meeting` with the character id and a supported meeting URL.
+Call `join_meeting` with the character id and the meeting link.
 
-Supported platforms (product + `detectPlatform` allowlist):
+- Microsoft Teams and Jitsi work best. Webex, Whereby, Daily, RingCentral Video and GoToMeeting usually work.
+- Google Meet and Zoom joins aren't open yet.
 
-- Google Meet
-- Zoom
-- Microsoft Teams
-- Webex
-- Jitsi
-- Whereby
-- Daily
-- RingCentral
+Roles:
 
-Roles: `general`, `notetaker`, `task_assistant`, `facilitator`, `expert_advisor`.
+- `general`, `facilitator` and `expert_advisor` speak in the meeting.
+- `notetaker` and `task_assistant` stay quiet until someone addresses them.
 
-- Speaking roles (`general`, `facilitator`, `expert_advisor`) talk. They disclose they are an AI on the first turn.
-- Silent roles (`notetaker`, `task_assistant`) stay quiet unless addressed, then disclose.
+Options:
 
-Up to five distinct SplatChat characters can share one meeting. The same character cannot double-join.
+- `record: true` records the meeting. The character announces it on joining.
+- `deliverable_type` asks for a document at the end: `meeting_notes`, `investment_memo`, `legal_review`, `financial_summary` or `action_items`.
+- Memory from the meeting is off unless the user turns it on: the other people there haven't agreed to it.
+- `allow_external_actions` lets the character use the user's connected accounts (email, Slack, CRM) during the meeting. Anyone in the meeting can ask for these, so leave it off unless the user wants it.
 
-Optional launch flags the product already ships:
-
-- `record: true` to capture the meeting grid plus full-mix audio.
-- Memory extraction is opt-in per launch. Other attendees did not agree to SplatChat memory by default.
-- `allow_external_actions` gates high-consequence tools (`send_email`, Slack, GitHub, Linear, CRM writes). Leave it off unless the user wants the bot to act outside the room. Only the launching owner authorizes those actions.
+Up to five different characters can be in one meeting. The same character can't join twice.
 
 ## During and after
 
-- `get_meeting_bot` / `list_meeting_bots` for status (lobby, in-call, ended, failed).
-- `leave_meeting` to pull the character out.
-- `get_bot_recording` when recording was enabled.
-- `get_bot_deliverables` for notes, summary, and work product.
+- `get_meeting_bot` or `list_meeting_bots` for status: waiting in the lobby, in the call, ended or failed.
+- `leave_meeting` takes the character out.
+- `get_bot_recording` for the recording and notes, when recording was on.
+- `get_bot_deliverables` for the document.
 
-Admit the bot from the lobby when the platform requires it. If join fails, report the bot status instead of retrying blindly.
+Someone in the meeting may need to admit the character from the lobby. If a join fails, report the bot's status to the user rather than retrying.
 
-## AI disclosure (required)
+## AI disclosure
 
-- Display name is `Name (AI)`. The suffix cannot be turned off.
-- Speaking roles say they are an AI in the first spoken turn.
-- Silent roles disclose when first addressed.
-- Do not coach the character to impersonate a human or hide the suffix.
-- High-consequence tools stay owner-gated. A hostile attendee must not be able to drive email or CRM writes by talking at the bot.
-
-## Recipes
-
-**Scheduled notetaker.** `avatar_ready` character, role `notetaker`, `record: true`. After the call, pull `get_bot_deliverables` and optionally `write_memory` for the owner's follow-ups only.
-
-**Expert panel.** Up to five expert characters on one URL. Each needs `avatar_ready`. Use `expert_advisor` or `general`. Keep `allow_external_actions` off unless the user asked for ticket or email side effects.
-
-**Clone cover.** The user's own trained character, role `general` or `facilitator`, with KB already seeded. Disclose as AI. Do not present the clone as the human.
-
-## Related tools
-
-Create or train with `create_character`, `start_avatar_training`, `get_avatar_status`. Seed talking points with `add_kb_document` / `search_kb`. Site widgets are a different surface (`create_embed_token`). Phone is `splatchat-sdr`.
+- The display name is `Name (AI)`, and that can't be turned off.
+- Speaking roles say they are an AI in their first turn. Quiet roles say so when first addressed.
+- Don't ask a character to pass as a person.

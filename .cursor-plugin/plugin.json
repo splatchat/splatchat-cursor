@@ -1,37 +1,18 @@
 {
   "name": "splatchat",
-  "displayName": "SplatChat",
-  "version": "1.0.0",
-  "description": "Official SplatChat MCP plugin: AI character video chat plus tools for characters, chat and memory, meetings, phone, knowledge bases, broadcasts, clips, embeds, and X.",
+  "displayName": "Splatchat",
+  "version": "1.1.0",
+  "description": "Chat with your Splatchat AI characters and manage what they remember. Sign in with your Splatchat account. Knowledge bases, meeting bots and the other tools need their own scopes or a Splatchat API key.",
   "author": {
-    "name": "SplatChat",
+    "name": "Splatchat",
     "email": "hello@splatchat.com"
   },
-  "homepage": "https://splatchat.com",
-  "repository": "https://github.com/naffis/splatchat-cursor",
+  "homepage": "https://splatchat.com/docs/mcp",
+  "repository": "https://github.com/splatchat/splatchat-cursor",
   "license": "MIT",
-  "keywords": [
-    "mcp",
-    "ai-characters",
-    "video-chat",
-    "meetings",
-    "agents",
-    "splatchat"
-  ],
+  "keywords": ["mcp", "ai-characters", "video-chat", "meetings", "agents", "splatchat"],
   "logo": "assets/logo.png",
   "skills": "./skills/",
   "rules": "./rules/",
-  "mcpServers": "./mcp.json",
-  "variables": {
-    "type": "object",
-    "properties": {
-      "SPLATCHAT_API_KEY": {
-        "type": "string",
-        "title": "SplatChat API Key",
-        "description": "Bearer API key from https://splatchat.com/workspace. Keys look like pk_… . Paste the key in Plugins → Configure. Never commit it.",
-        "minLength": 1
-      }
-    },
-    "required": ["SPLATCHAT_API_KEY"]
-  }
+  "mcpServers": "./mcp.json"
 }

@@ -1,56 +1,44 @@
 ---
 name: splatchat-connect
-description: Connect an agent to SplatChat MCP. Use when installing the plugin, minting an API key, verifying the hosted MCP URL, or choosing workspace scopes for characters, chat, meetings, phone, KB, broadcasts, clips, embeds, or X.
+description: Connect Cursor to Splatchat. Use when installing the plugin, signing in, checking the connection or choosing scopes.
 ---
 
-# Connect to SplatChat MCP
+# Connect to Splatchat
 
-SplatChat's hosted MCP is Streamable HTTP at `https://mcp.splatchat.com/mcp`. Auth is `Authorization: Bearer pk_…`. Do not invent a different MCP URL. The workers.dev host is a smoke-test fallback only.
+Splatchat's MCP server is Streamable HTTP at `https://mcp.splatchat.com/mcp`. Don't use any other URL.
 
-## Get an API key
+## Install and sign in
 
-1. Sign in at [splatchat.com/workspace](https://splatchat.com/workspace).
-2. Create a key. Copy it once. Keys look like `pk_…`.
-3. Grant only the scopes the job needs (table below).
-4. In Cursor, open **Plugins → Configure** on SplatChat and paste the key into `SPLATCHAT_API_KEY`.
+1. Install **Splatchat** from the Cursor Marketplace, or use the Add to Cursor button at [splatchat.com/docs/mcp](https://splatchat.com/docs/mcp#cursor).
+2. The first time a Splatchat tool runs, Cursor opens splatchat.com. Sign in, check the access it asks for and choose Allow.
+3. To disconnect, open [Workspace](https://splatchat.com/workspace?tab=keys) and choose Disconnect next to Cursor under Connected apps.
 
-Never write the key into the repo, `mcp.json`, or chat logs.
+A sign-in gives the `characters`, `sessions` and `memory` scopes (the user's characters, chat and memory) unless the app asks for more. Other tools, such as knowledge bases and meetings, need their own scopes: the app can ask for them at sign-in, or the user can use an API key. The user creates one in [Workspace](https://splatchat.com/workspace?tab=keys) with the scopes the job needs, and Cursor sends it as `Authorization: Bearer pk_…` in the `splatchat` server's `headers`.
 
-## Install the plugin
+## Check the connection
 
-- Cursor Marketplace: install **SplatChat**, then configure `SPLATCHAT_API_KEY`.
-- This repo: add `https://github.com/naffis/splatchat-cursor` as a plugin.
-- Other clients: same URL and Bearer header. Claude Desktop can use `npx mcp-remote https://mcp.splatchat.com/mcp --header 'Authorization:Bearer pk_YOUR_KEY'`.
+Call `list_characters`. It lists public characters, so any reply means the connection works.
 
-## Verify the connection
-
-1. Confirm the client loaded the `splatchat` MCP server.
-2. `initialize` should return `serverInfo.name = "splatchat"` and `protocolVersion` `2025-03-26`.
-3. Call `list_characters`. A valid key returns public characters. A missing or invalid key fails writes and scoped reads with 401 or 403.
-4. If the user wants a write check, call `get_character` on a character they own.
-
-`tools/list` can succeed without a key because the catalog is public. A successful `list_characters` or a scoped write is the real auth check.
+A 401 means the sign-in expired or the app was disconnected: sign in again. A 403 means the sign-in or key lacks the scope the tool needs: use a key with that scope.
 
 ## Scopes
 
-| Scope | Use when | Tools |
+A default sign-in covers the first three rows. The rest need that scope, asked for at sign-in or on an API key.
+
+| Scope | For | Tools |
 | --- | --- | --- |
-| `characters` | Create or inspect personas | `list_characters`, `get_character`, `create_character`, `start_avatar_training`, `get_avatar_status` |
-| `kb` | Seed creator knowledge | `list_kb_documents`, `get_kb_document`, `add_kb_document`, `upload_kb_document`, `delete_kb_document`, `search_kb` |
-| `sessions` / `memory` | Text chat and memory | `chat`, `read_memories`, `write_memory`, `delete_memories` |
-| `bots` | Meeting presence | `join_meeting`, `leave_meeting`, `get_meeting_bot`, `list_meeting_bots`, `get_bot_recording`, `get_bot_deliverables` |
-| `phone_calls` | Dial or answer a line | `make_phone_call`, `end_phone_call`, `get_phone_call`, `list_phone_calls`, `list_scheduled_phone_calls`, `cancel_scheduled_phone_call`, `list_phone_numbers`, `provision_phone_number`, `map_phone_number`, `release_phone_number`, `list_do_not_call`, `add_do_not_call`, `remove_do_not_call` |
-| `broadcasts` | Solo livestream | `start_broadcast`, `stop_broadcast`, `get_broadcast`, `list_broadcasts`, `send_broadcast_chat` |
-| `clips` | Talking-head clips | `create_clip`, `get_clip`, `list_clips` |
-| `embeds` | Site widgets | `list_embed_tokens`, `create_embed_token`, `update_embed_token`, `delete_embed_token` |
-| `x` | X presence | `x_status`, `x_post`, `x_reply`, `x_quote`, `x_read_mentions`, `x_search`, `x_send_dm`, `x_like`, `x_follow`, `x_observe` |
+| `characters` | Create and inspect characters | `list_characters`, `get_character`, `create_character`, `start_avatar_training`, `get_avatar_status` |
+| `sessions` | Text chat | `chat`, `list_sessions` |
+| `memory` | What a character remembers | `read_memories`, `write_memory`, `delete_memories` |
+| `kb` | Knowledge bases | `list_kb_documents`, `get_kb_document`, `add_kb_document`, `upload_kb_document`, `delete_kb_document`, `search_kb` |
+| `bots` | Meetings | `join_meeting`, `leave_meeting`, `get_meeting_bot`, `list_meeting_bots`, `get_bot_recording`, `get_bot_deliverables` |
+| `broadcasts` | Live streams | `start_broadcast`, `stop_broadcast`, `get_broadcast`, `list_broadcasts`, `send_broadcast_chat` |
+| `clips` | Talking clips | `create_clip`, `get_clip`, `list_clips` |
+| `embeds` | Website widgets | `list_embed_tokens`, `create_embed_token`, `update_embed_token`, `delete_embed_token` |
+| `x` | A character's X account | `x_status`, `x_post`, `x_reply`, `x_quote`, `x_read_mentions`, `x_search`, `x_send_dm`, `x_like`, `x_follow`, `x_observe` |
 
-Also present: `create_linear_ticket`, `draft_email` (character-connected tools). REST lives at `https://splatchat.com/api/v1` with the same Bearer key.
+## Rules
 
-## Agent rules
-
-- Use `https://mcp.splatchat.com/mcp` only.
-- Ask the user for a key. Do not scrape one from their machine or invent a placeholder that looks real.
-- Confirm before calls, meetings, broadcasts, clips, or X posts. Those spend credits or contact people.
-- Phone, meeting, and broadcast surfaces disclose that the speaker is an AI. Do not try to hide that.
-- For SDR dials see `splatchat-sdr`. For Meet/Zoom/Teams see `splatchat-meeting-bot`.
+- Ask the user before meetings, broadcasts, clips and X posts: they spend credits or reach other people.
+- Characters say they are an AI in meetings, broadcasts and posts. Don't try to hide that.
+- For meetings, use `splatchat-meeting-bot`.
